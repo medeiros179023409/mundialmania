@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MundialMania | Loja Oficial Copa do Mundo 2026</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --text-primary: #111827;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+        }
+        
+        body.dark-mode {
+            --bg-primary: #0a0a2a;
+            --bg-secondary: #1a1a3a;
+            --text-primary: #ffffff;
+            --card-bg: #1a1a2e;
+            --border-color: #2a2a4a;
+        }
+        
+        body { background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s ease; }
+        header { background: var(--bg-primary) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #DC143C, #FF6B00);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(220,20,60,0.3); }
+        
+        .badge-discount {
+            position: absolute; top: 12px; left: 12px;
+            background: linear-gradient(135deg, #DC143C, #FF6B00);
+            color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold;
+            z-index: 10;
+        }
+        
+        .badge-stock {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(0,0,0,0.6);
+            color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px;
+            z-index: 10;
+        }
+        
+        .cart-badge {
+            position: absolute; top: -8px; right: -10px; background: #DC143C;
+            color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: #10B981;
+            color: white; padding: 12px 24px; border-radius: 50px; z-index: 1100;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #DC143C, #FF6B00);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; transition: transform 0.3s;
+        }
+        .avatar:hover { transform: scale(1.1); }
+        
+        .dropdown-menu {
+            position: absolute; top: 50px; right: 0;
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 12px; min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 100;
+        }
+        .dropdown-menu.show { display: block; animation: slideUp 0.2s ease; }
+        .dropdown-item { padding: 10px 12px; cursor: pointer; border-radius: 8px; display: flex; align-items: center; gap: 10px; }
+        .dropdown-item:hover { background: var(--bg-secondary); }
+        
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg); border-radius: 24px;
+            max-width: 900px; width: 90%; max-height: 85vh; overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg::before {
+            content: "⚽🏆⚽🏆⚽";
+            position: absolute; font-size: 400px; opacity: 0.05;
+            bottom: -80px; right: -80px;
+            animation: float 10s ease-in-out infinite;
+        }
+        
+        @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #DC143C; border-radius: 10px; }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #DC143C, #FF6B00);
+            color: white;
+        }
+        
+        .theme-toggle {
+            cursor: pointer;
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+        
+        .product-img { width: 100%; height: 220px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+<header class="sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+            <div onclick="mudarPagina('home')" class="cursor-pointer">
+                <h1 class="text-2xl font-black">
+                    <span class="text-red-600">MUNDIAL</span>
+                    <span class="dark:text-white">MANIA</span>
+                </h1>
+                <p class="text-[10px] text-gray-400">OFFICIAL FIFA STORE</p>
+            </div>
+            
+            <div class="hidden md:flex gap-6">
+                <button onclick="mudarPagina('home')" class="nav-btn font-semibold text-gray-600 dark:text-gray-300 hover:text-red-600">INÍCIO</button>
+                <button onclick="mudarPagina('produtos')" class="nav-btn font-semibold text-gray-600 dark:text-gray-300 hover:text-red-600">PRODUTOS</button>
+                <button onclick="mudarPagina('ofertas')" class="nav-btn font-semibold text-gray-600 dark:text-gray-300 hover:text-red-600">OFERTAS</button>
+                <button id="btn-admin" onclick="mudarPagina('admin')" class="nav-btn font-semibold text-gray-600 dark:text-gray-300 hover:text-red-600" style="display:none">ADMIN</button>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="search" placeholder="Buscar produtos..." class="pl-10 pr-4 py-2 border border-gray-200 dark:border-gray-700 rounded-full text-sm w-48 md:w-64 focus:outline-none focus:border-red-400 bg-transparent" onkeyup="filtrarProdutos()">
+                </div>
+                
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <i id="themeIcon" class="fas fa-moon"></i>
+                </div>
+                
+                <div class="relative cursor-pointer" onclick="mudarPagina('carrinho')">
+                    <i class="fas fa-shopping-bag text-2xl text-gray-700 dark:text-gray-300 hover:text-red-600"></i>
+                    <span id="cartCount" class="cart-badge" style="display:none">0</span>
+                </div>
+                
+                <div id="userArea" class="relative">
+                    <div class="avatar" onclick="toggleDropdown()">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div id="userDropdown" class="dropdown-menu">
+                        <div class="dropdown-item" onclick="abrirPerfil()"><i class="fas fa-user-circle"></i><span>Meu Perfil</span></div>
+                        <div class="dropdown-item" onclick="mudarPagina('login')"><i class="fas fa-sign-in-alt"></i><span>Entrar</span></div>
+                        <div class="dropdown-item" onclick="fazerLogout()" id="logoutBtn" style="display:none"><i class="fas fa-sign-out-alt"></i><span>Sair</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="mainContent" class="min-h-screen"></main>
+
+<footer class="bg-gray-900 dark:bg-gray-950 text-white mt-16 py-6">
+    <div class="container mx-auto px-4 text-center text-sm">
+        <p>© 2026 MundialMania - Loja Oficial da Copa do Mundo</p>
+        <p class="text-gray-400 text-xs mt-1">Produtos 100% licenciados pela FIFA</p>
+    </div>
+</footer>
+
+<script>
+    // ============================================
+    // SEUS PRODUTOS COM SUAS IMAGENS ORIGINAIS
+    // ============================================
+    
+    const produtosData = [
+        { 
+            id: 1, 
+            nome: "Camisa Oficial Brasil 2026", 
+            pais: "Brasil", 
+            bandeira: "🇧🇷", 
+            preco: 349.90, 
+            precoAntigo: 449.90, 
+            estoque: 156, 
+            imagem: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRVyDfw_qYjDdpDPLAw-O3hSr1msiNGcb8od2qeWbGdO0KmSdrUAZQx9hYyEF1Y-Qyu3JJNKexPo_YXv-wLsDf6b26RZi5carxwBNhmCVF_V6zPFvlz1nmP&usqp=CAc", 
+            categoria: "Camisas", 
+            oferta: true, 
+            destaque: true, 
+            descricao: "Camisa oficial da Seleção Brasileira. Tecnologia Dri-FIT avançada." 
+        },
+        { 
+            id: 2, 
+            nome: "Camisa Oficial Argentina", 
+            pais: "Argentina", 
+            bandeira: "🇦🇷", 
+            preco: 349.90, 
+            precoAntigo: 449.90, 
+            estoque: 98, 
+            imagem: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcT3AEd2LWKZb1Deb-zo1kvQdoWNijRxqLofg3SPEtoKj7sP1cz2B8F7Q-Z8vGIwmK7NgSd3xnqptrn_iu3_ZlzJXAbxIckCgnX-JFSsyQZ7FQ_NK8nlbn5Y", 
+            categoria: "Camisas", 
+            oferta: false, 
+            destaque: true, 
+            descricao: "Camisa oficial da Argentina Campeã do Mundo." 
+        },
+        { 
+            id: 3, 
+            nome: "Bola Oficial da Copa", 
+            pais: "FIFA", 
+            bandeira: "🏆", 
+            preco: 249.90, 
+            precoAntigo: 399.90, 
+            estoque: 342, 
+            imagem: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQnxqgtHUJBgoBPRIo3WzsKf9KImx-S_4IJdX5jeOW6vD7RgO-WdpMMkYv-hfMV4G8zhnG1ej0gR52JDfKIZ95C3ssFn50CvDFNxKKt2KhN4T3WaZtzj6-R", 
+            categoria: "Acessórios", 
+            oferta: true, 
+            destaque: true, 
+            descricao: "Bola oficial da Copa do Mundo 2026." 
+        },
+        { 
+            id: 4, 
+            nome: "Chuteira Predator", 
+            pais: "Alemanha", 
+            bandeira: "🇩🇪", 
+            preco: 899.90, 
+            precoAntigo: 1299.90, 
+            estoque: 47, 
+            imagem: "https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQaX4C6b3Tn0BN7ASOSgjFqn9BrQe1SXuJ3YV19T-1W3wZqNteK81Gye_zPCL4-IaZ9ddZhQmFreHJAzVrAgzogblbXVSJ_lFYXd7vw8-aojkAtn1mC9kP2CMM", 
+            categoria: "Calçados", 
+            oferta: true, 
+            destaque: true, 
+            descricao: "Chuteira Predator Elite com tecnologia avançada." 
+        },
+        { 
+            id: 5, 
+            nome: "Bandeira Oficial", 
+            pais: "Brasil", 
+            bandeira: "🇧🇷", 
+            preco: 79.90, 
+            precoAntigo: 129.90, 
+            estoque: 567, 
+            imagem: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS2J_JFQU4sfspfguI1MEyrAM7MtGAEcEArlTXpOSmv1KTKVqUrWk2sOoyACYzf_ET28159W1LLAvqAp-lZPPDj6qtO-pBJ", 
+            categoria: "Bandeiras", 
+            oferta: false, 
+            destaque: false, 
+            descricao: "Bandeira oficial do Brasil 1.50m x 2.00m." 
+        },
+        { 
+            id: 6, 
+            nome: "Mascote Oficial", 
+            pais: "FIFA", 
+            bandeira: "🐯", 
+            preco: 129.90, 
+            precoAntigo: 199.90, 
+            estoque: 234, 
+            imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRjoF2MsiQyEJufzK6RF39BblyhEXM_Wcj6N4trfNsV7Hozq5k2q4_21tOAPlJKsLpmQoP9KlkV2bzxG7RRZ6anWvB35ryC", 
+            categoria: "Brinquedos", 
+            oferta: true, 
+            destaque: false, 
+            descricao: "Mascote oficial da Copa do Mundo 2026." 
+        },
+        { 
+            id: 7, 
+            nome: "Camisa França 98", 
+            pais: "França", 
+            bandeira: "🇫🇷", 
+            preco: 399.90, 
+            precoAntigo: 599.90, 
+            estoque: 34, 
+            imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTvLllqcWikJ8eNyX4Oc86ii4vARjsROrwd2Yg38XKV5Ifj9zJt_FhB8gPUVeW4qsNLEJJ3XKyXITtqjqCkmp8TV1Hu4Tly", 
+            categoria: "Camisas", 
+            oferta: true, 
+            destaque: false, 
+            descricao: "Edição limitada da camisa da França campeã de 1998." 
+        },
+        { 
+            id: 8, 
+            nome: "Boné Oficial", 
+            pais: "Inglaterra", 
+            bandeira: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", 
+            preco: 99.90, 
+            precoAntigo: 149.90, 
+            estoque: 189, 
+            imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSDzDqAeTDEIS1o2Mk6uoRQmi_eUb8BTKrq2_jxm5Zn6MdWDVUHgR-M1EU4t7itOPxmUaOPNfH2OGEG4UFy0PkO_0tDGatG", 
+            categoria: "Acessórios", 
+            oferta: false, 
+            destaque: false, 
+            descricao: "Boné oficial com bordado 3D." 
+        }
+    ];
+    
+    let carrinho = [];
+    let usuarioLogado = null;
+    let paginaAtual = 'home';
+    let filtroPais = 'todos';
+    let filtroCategoria = 'todos';
+    let perfil = { nome: 'Visitante', avatar: '👤', cor: '#DC143C' };
+    
+    function formatMoney(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+    
+    function mostrarToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${msg}`;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3000);
+    }
+    
+    function atualizarBadge() {
+        const total = carrinho.reduce((s,i) => s + (i.qtd || 1), 0);
+        const badge = document.getElementById('cartCount');
+        if (badge) {
+            badge.style.display = total > 0 ? 'flex' : 'none';
+            badge.textContent = total;
+        }
+    }
+    
+    function adicionarAoCarrinho(p) {
+        const existe = carrinho.find(i => i.id === p.id);
+        if (existe) existe.qtd = (existe.qtd || 1) + 1;
+        else carrinho.push({ ...p, qtd: 1 });
+        localStorage.setItem('mundialmania_cart', JSON.stringify(carrinho));
+        atualizarBadge();
+        mostrarToast(`${p.nome} adicionado!`);
+        
+        for(let i=0;i<20;i++){
+            const c = document.createElement('div');
+            c.style.cssText = `position:fixed;left:${Math.random() * window.innerWidth}px;top:-10px;width:${Math.random()*8+4}px;height:${Math.random()*8+4}px;background:${['#DC143C','#FF6B00','#FFD700'][Math.floor(Math.random()*3)]};border-radius:50%;pointer-events:none;z-index:9999;animation:fall 2s linear forwards`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 2000);
+        }
+    }
+    
+    document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '@keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }' }));
+    
+    function getFiltrados() {
+        const busca = document.getElementById('search')?.value.toLowerCase() || '';
+        return produtosData.filter(p => {
+            const matchPais = filtroPais === 'todos' || p.pais === filtroPais;
+            const matchCat = filtroCategoria === 'todos' || p.categoria === filtroCategoria;
+            const matchBusca = p.nome.toLowerCase().includes(busca) || p.pais.toLowerCase().includes(busca);
+            return matchPais && matchCat && matchBusca;
+        });
+    }
+    
+    function abrirModal(p) {
+        const desconto = Math.round(((p.precoAntigo - p.preco) / p.precoAntigo) * 100);
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.onclick = (e) => { if(e.target === modal) { modal.remove(); document.body.style.overflow = 'auto'; } };
+        modal.innerHTML = `
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="relative p-6">
+                    <button onclick="this.closest('.modal-overlay').remove(); document.body.style.overflow='auto'" class="absolute top-4 right-4 w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-full"><i class="fas fa-times"></i></button>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <img src="${p.imagem}" class="w-full rounded-xl" style="height: 280px; object-fit: cover;" onerror="this.src='https://placehold.co/400x400/DC143C/white?text=Produto'">
+                        <div>
+                            <div class="flex items-center gap-2 mb-2"><span class="text-3xl">${p.bandeira}</span><span class="text-gray-500">${p.pais}</span></div>
+                            <h2 class="text-2xl font-bold mb-2">${p.nome}</h2>
+                            <div class="flex items-center gap-3 mb-3"><span class="text-3xl font-bold text-red-600">${formatMoney(p.preco)}</span><span class="text-gray-400 line-through">${formatMoney(p.precoAntigo)}</span><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-sm">-${desconto}%</span></div>
+                            <p class="mb-4">${p.descricao}</p>
+                            <div class="border-t pt-3 mb-4"><div class="flex justify-between text-sm"><span>Estoque:</span><span class="font-semibold">${p.estoque} unidades</span></div></div>
+                            <button onclick="adicionarAoCarrinho(${JSON.stringify(p).replace(/"/g, '&quot;')}); this.closest('.modal-overlay').remove(); document.body.style.overflow='auto'" class="btn-primary text-white w-full py-3 rounded-xl font-bold">COMPRAR AGORA</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function renderCard(p) {
+        const desconto = Math.round(((p.precoAntigo - p.preco) / p.precoAntigo) * 100);
+        return `
+            <div class="product-card" onclick="abrirModal(${JSON.stringify(p).replace(/"/g, '&quot;')})">
+                <div class="relative">
+                    <div class="badge-discount">-${desconto}% OFF</div>
+                    <div class="badge-stock">📦 ${p.estoque} unid.</div>
+                    <img src="${p.imagem}" class="product-img" onerror="this.src='https://placehold.co/400x400/DC143C/white?text=Produto'">
+                </div>
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-2"><span class="text-2xl">${p.bandeira}</span><span class="text-xs text-gray-500">${p.pais}</span></div>
+                    <h3 class="font-bold text-base mb-1">${p.nome}</h3>
+                    <div class="flex items-center justify-between mt-3">
+                        <div><span class="text-xl font-bold text-red-600">${formatMoney(p.preco)}</span><span class="text-xs text-gray-400 line-through ml-1">${formatMoney(p.precoAntigo)}</span></div>
+                        <button class="btn-primary text-white w-9 h-9 rounded-full flex items-center justify-center" onclick="event.stopPropagation(); adicionarAoCarrinho(${JSON.stringify(p).replace(/"/g, '&quot;')})"><i class="fas fa-shopping-cart text-sm"></i></button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function mudarPagina(pagina) {
+        paginaAtual = pagina;
+        renderizar();
+        window.scrollTo(0,0);
+        document.getElementById('userDropdown')?.classList.remove('show');
+    }
+    
+    function renderizarHome() {
+        const destaques = produtosData.filter(p => p.destaque).slice(0,4);
+        return `
+            <div class="hero-bg text-white py-24">
+                <div class="container mx-auto px-4 text-center">
+                    <h1 class="text-5xl md:text-7xl font-black mb-4" style="animation: float 3s ease-in-out infinite;">COPA DO MUNDO 2026</h1>
+                    <p class="text-xl mb-8">A maior loja oficial de produtos da Copa</p>
+                    <button onclick="mudarPagina('produtos')" class="btn-primary text-white px-8 py-3 rounded-full font-bold text-lg">COMPRAR AGORA →</button>
+                </div>
+            </div>
+            <div class="container mx-auto px-4 py-12"><h2 class="text-2xl font-bold text-center mb-8">⭐ Produtos em Destaque</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${destaques.map(renderCard).join('')}</div></div>
+            <div class="bg-gradient-to-r from-red-600 to-orange-500 py-10 text-center text-white"><i class="fas fa-truck-fast text-4xl mb-3"></i><h3 class="text-2xl font-bold">FRETE GRÁTIS PARA TODO BRASIL</h3><p>Nas compras acima de R$ 299,90</p></div>
+            <div class="container mx-auto px-4 py-12"><h2 class="text-2xl font-bold text-center mb-8">🔥 Lançamentos</h2><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${produtosData.filter(p => p.oferta).slice(0,4).map(renderCard).join('')}</div></div>
+        `;
+    }
+    
+    function renderizarProdutos() {
+        const filtrados = getFiltrados();
+        const paises = ['todos', ...new Set(produtosData.map(p => p.pais))];
+        const categorias = ['todos', ...new Set(produtosData.map(p => p.categoria))];
+        return `
+            <div class="container mx-auto px-4 py-8">
+                <h1 class="text-3xl font-bold mb-6">Todos os Produtos</h1>
+                <div class="rounded-xl shadow p-4 mb-6" style="background: var(--card-bg); border: 1px solid var(--border-color);">
+                    <div class="flex flex-wrap gap-3 mb-3"><span class="font-semibold">🌍 País:</span>${paises.map(p => `<button onclick="filtroPais='${p}'; renderizar()" class="filter-btn px-3 py-1 rounded-full text-sm ${filtroPais===p ? 'active bg-red-600 text-white' : 'bg-gray-100 dark:bg-gray-800'}">${p==='todos'?'Todos':p}</button>`).join('')}</div>
+                    <div class="flex flex-wrap gap-3"><span class="font-semibold">📦 Categoria:</span>${categorias.map(c => `<button onclick="filtroCategoria='${c}'; renderizar()" class="filter-btn px-3 py-1 rounded-full text-sm ${filtroCategoria===c ? 'active bg-red-600 text-white' : 'bg-gray-100 dark:bg-gray-800'}">${c==='todos'?'Todas':c}</button>`).join('')}</div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${filtrados.length ? filtrados.map(renderCard).join('') : '<p class="text-center col-span-full text-gray-500 py-12">Nenhum produto encontrado</p>'}</div>
+            </div>
+        `;
+    }
+    
+    function renderizarOfertas() {
+        return `<div class="container mx-auto px-4 py-8"><h1 class="text-3xl font-bold mb-2">🔥 Ofertas Imperdíveis</h1><p class="text-gray-500 mb-6">Descontos de até 40% OFF</p><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${produtosData.filter(p=>p.oferta).map(renderCard).join('')}</div></div>`;
+    }
+    
+    function renderizarCarrinho() {
+        if(!carrinho.length) return `<div class="container mx-auto px-4 py-20 text-center"><i class="fas fa-shopping-bag text-6xl text-gray-300 mb-4"></i><h2 class="text-2xl font-bold">Carrinho vazio</h2><button onclick="mudarPagina('home')" class="btn-primary text-white px-6 py-2 rounded-full mt-4">COMPRAR AGORA</button></div>`;
+        const total = carrinho.reduce((s,i) => s + (i.preco * (i.qtd||1)), 0);
+        return `
+            <div class="container mx-auto px-4 py-8">
+                <h1 class="text-3xl font-bold mb-6">🛒 Meu Carrinho (${carrinho.reduce((s,i)=>s+(i.qtd||1),0)} itens)</h1>
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">${carrinho.map(item => `
+                        <div class="rounded-xl shadow p-3 mb-3 flex gap-3 items-center" style="background: var(--card-bg);">
+                            <img src="${item.imagem}" class="w-16 h-16 object-cover rounded">
+                            <div class="flex-1"><h3 class="font-bold">${item.nome}</h3><p class="text-gray-500 text-sm">${item.pais}</p><p class="text-red-600 font-bold">${formatMoney(item.preco)}</p></div>
+                            <div class="flex items-center gap-2"><button onclick="atualizarQtd(${item.id}, -1)" class="w-7 h-7 bg-gray-100 dark:bg-gray-800 rounded-full">-</button><span class="w-8 text-center">${item.qtd||1}</span><button onclick="atualizarQtd(${item.id}, 1)" class="w-7 h-7 bg-gray-100 dark:bg-gray-800 rounded-full">+</button><button onclick="removerItem(${item.id})" class="text-red-500 ml-2"><i class="fas fa-trash"></i></button></div>
+                        </div>`).join('')}</div>
+                    <div><div class="rounded-xl shadow p-5 sticky top-24"><h3 class="text-xl font-bold mb-3">Resumo</h3><div class="flex justify-between mb-4"><span>Total:</span><span class="text-2xl font-bold text-red-600">${formatMoney(total)}</span></div>${!usuarioLogado ? '<button onclick="mudarPagina(\'login\')" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">FAÇA LOGIN</button>' : '<button onclick="finalizarCompra()" class="btn-primary w-full text-white py-2 rounded-lg font-bold">FINALIZAR</button>'}</div></div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function atualizarQtd(id, delta) {
+        const item = carrinho.find(i => i.id === id);
+        if(item){
+            item.qtd = (item.qtd||1)+delta;
+            if(item.qtd<=0) carrinho = carrinho.filter(i=>i.id!==id);
+            localStorage.setItem('mundialmania_cart',JSON.stringify(carrinho));
+            atualizarBadge();
+            renderizar();
+        }
+    }
+    
+    function removerItem(id) {
+        carrinho = carrinho.filter(i=>i.id!==id);
+        localStorage.setItem('mundialmania_cart',JSON.stringify(carrinho));
+        atualizarBadge();
+        renderizar();
+        mostrarToast('Produto removido');
+    }
+    
+    function finalizarCompra() {
+        alert(`✅ PEDIDO FINALIZADO!\nTotal: ${formatMoney(carrinho.reduce((s,i)=>s+(i.preco*(i.qtd||1)),0))}\n\nObrigado por comprar na MundialMania!`);
+        carrinho = [];
+        localStorage.setItem('mundialmania_cart',JSON.stringify(carrinho));
+        atualizarBadge();
+        mudarPagina('home');
+    }
+    
+    function renderizarLogin() {
+        return `
+            <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-900 to-orange-700 py-20 px-4">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-md w-full p-6">
+                    <div class="text-center mb-5"><div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-3"><i class="fas fa-futbol text-2xl text-white"></i></div><h2 class="text-2xl font-bold">MundialMania</h2><p class="text-gray-500 text-sm">Acesse sua conta</p></div>
+                    <input type="email" id="loginEmail" placeholder="E-mail" class="w-full p-3 border rounded-lg mb-3 bg-transparent">
+                    <input type="password" id="loginSenha" placeholder="Senha" class="w-full p-3 border rounded-lg mb-4 bg-transparent">
+                    <button onclick="fazerLogin()" class="btn-primary w-full text-white py-2 rounded-lg font-bold">ENTRAR</button>
+                    <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-lg text-sm"><p class="font-semibold">🔑 ADMIN: admin@mundialmania.com / admin123</p><p class="text-gray-500 text-xs mt-1">Cliente: qualquer email/senha</p></div>
+                </div>
+            </div>
+        `;
+    }
+    
+    function fazerLogin() {
+        const email = document.getElementById('loginEmail')?.value;
+        const senha = document.getElementById('loginSenha')?.value;
+        if(email === 'admin@mundialmania.com' && senha === 'admin123'){
+            usuarioLogado = { id:'admin', email, role:'admin', nome:'Administrador' };
+            perfil.nome = 'Administrador';
+            document.getElementById('btn-admin').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'block';
+            mostrarToast('Bem-vindo, Admin!');
+            mudarPagina('admin');
+        } else if(email && senha){
+            usuarioLogado = { id:Date.now(), email, role:'cliente', nome:email.split('@')[0] };
+            perfil.nome = email.split('@')[0];
+            document.getElementById('logoutBtn').style.display = 'block';
+            mostrarToast(`Bem-vindo, ${email.split('@')[0]}!`);
+            mudarPagina('home');
+        } else mostrarToast('Email ou senha inválidos!');
+        atualizarAvatar();
+    }
+    
+    function fazerLogout() {
+        usuarioLogado = null;
+        document.getElementById('btn-admin').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+        mostrarToast('Até logo!');
+        mudarPagina('home');
+    }
+    
+    function abrirPerfil() {
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width:500px;"><div class="p-6"><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold">Meu Perfil</h2><button onclick="this.closest('.modal-overlay').remove()" class="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-full"><i class="fas fa-times"></i></button></div>
+            <div class="text-center mb-6"><div class="w-24 h-24 rounded-full mx-auto mb-3 flex items-center justify-center text-5xl" style="background:${perfil.cor};">${perfil.avatar}</div><h3 class="text-xl font-bold">${perfil.nome}</h3><p class="text-gray-500">${usuarioLogado?.email || 'Não logado'}</p></div>
+            <div class="space-y-4"><div><label class="block text-sm font-semibold mb-2">Nome</label><input type="text" id="profileName" value="${perfil.nome}" class="w-full p-2 border rounded-lg"></div>
+            <div><label class="block text-sm font-semibold mb-2">Avatar (emoji)</label><input type="text" id="profileAvatar" value="${perfil.avatar}" maxlength="2" class="w-full p-2 border rounded-lg"></div>
+            <button onclick="salvarPerfil()" class="btn-primary w-full text-white py-2 rounded-lg font-bold">SALVAR</button></div></div></div>
+        `;
+        document.body.appendChild(modal);
+        window.salvarPerfil = () => {
+            perfil.nome = document.getElementById('profileName').value;
+            perfil.avatar = document.getElementById('profileAvatar').value;
+            localStorage.setItem('userProfile',JSON.stringify(perfil));
+            atualizarAvatar();
+            modal.remove();
+            mostrarToast('Perfil atualizado!');
+        };
+    }
+    
+    function atualizarAvatar() {
+        const avatar = document.querySelector('.avatar');
+        if(avatar) avatar.style.background = `linear-gradient(135deg, ${perfil.cor}, ${perfil.cor})`;
+    }
+    
+    function renderizarAdmin() {
+        if(!usuarioLogado || usuarioLogado.role !== 'admin') return `<div class="container mx-auto px-4 py-20 text-center"><i class="fas fa-lock text-6xl text-red-500 mb-4"></i><h2 class="text-2xl font-bold">Acesso Negado</h2><button onclick="mudarPagina('home')" class="btn-primary text-white px-6 py-2 rounded-full mt-4">Voltar</button></div>`;
+        return `
+            <div class="container mx-auto px-4 py-8">
+                <h1 class="text-3xl font-bold mb-6">📊 Painel Administrativo</h1>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white dark:bg-gray-900 rounded-xl shadow p-4 text-center"><i class="fas fa-box text-2xl text-red-600"></i><h3 class="text-2xl font-bold">${produtosData.length}</h3><p>Produtos</p></div>
+                    <div class="bg-white dark:bg-gray-900 rounded-xl shadow p-4 text-center"><i class="fas fa-shopping-cart text-2xl text-yellow-500"></i><h3 class="text-2xl font-bold">15.234</h3><p>Vendas</p></div>
+                </div>
+                <div class="bg-white dark:bg-gray-900 rounded-xl shadow overflow-hidden">
+                    <table class="w-full text-sm"><thead class="bg-gray-800 text-white"><tr><th class="p-3">Produto</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead>
+                    <tbody>${produtosData.map(p => `<tr class="border-b"><td class="p-3">${p.nome}</td><td class="p-3 text-red-600">${formatMoney(p.preco)}</td><td class="p-3">${p.estoque}</td><td class="p-3"><button onclick="excluirProduto(${p.id})" class="bg-red-500 text-white px-3 py-1 rounded text-sm">Excluir</button></td></tr>`).join('')}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+    
+    function excluirProduto(id) {
+        if(confirm('Excluir produto?')){
+            const index = produtosData.findIndex(p=>p.id===id);
+            if(index!==-1) produtosData.splice(index,1);
+            renderizar();
+            mostrarToast('Produto removido');
+        }
+    }
+    
+    function renderizar() {
+        const main = document.getElementById('mainContent');
+        if(!main) return;
+        let html = '';
+        if(paginaAtual === 'produtos') html = renderizarProdutos();
+        else if(paginaAtual === 'ofertas') html = renderizarOfertas();
+        else if(paginaAtual === 'carrinho') html = renderizarCarrinho();
+        else if(paginaAtual === 'login') html = renderizarLogin();
+        else if(paginaAtual === 'admin') html = renderizarAdmin();
+        else html = renderizarHome();
+        main.innerHTML = html;
+    }
+    
+    function filtrarProdutos() { if(paginaAtual === 'produtos') renderizar(); }
+    
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        const icon = document.getElementById('themeIcon');
+        if(document.body.classList.contains('dark-mode')){
+            icon.className = 'fas fa-sun';
+            localStorage.setItem('theme','dark');
+        } else {
+            icon.className = 'fas fa-moon';
+            localStorage.setItem('theme','light');
+        }
+    }
+    
+    function toggleDropdown() { document.getElementById('userDropdown').classList.toggle('show'); }
+    
+    const savedTheme = localStorage.getItem('theme');
+    if(savedTheme === 'dark') document.body.classList.add('dark-mode');
+    
+    const savedCart = localStorage.getItem('mundialmania_cart');
+    if(savedCart) carrinho = JSON.parse(savedCart);
+    const savedProfile = localStorage.getItem('userProfile');
+    if(savedProfile) perfil = JSON.parse(savedProfile);
+    
+    atualizarBadge();
+    renderizar();
+    
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('userDropdown');
+        const avatar = document.querySelector('.avatar');
+        if(avatar && !avatar.contains(e.target) && dropdown?.classList.contains('show')) dropdown.classList.remove('show');
+    });
+    
+    window.mudarPagina = mudarPagina;
+    window.adicionarAoCarrinho = adicionarAoCarrinho;
+    window.abrirModal = abrirModal;
+    window.atualizarQtd = atualizarQtd;
+    window.removerItem = removerItem;
+    window.finalizarCompra = finalizarCompra;
+    window.fazerLogin = fazerLogin;
+    window.fazerLogout = fazerLogout;
+    window.filtrarProdutos = filtrarProdutos;
+    window.toggleTheme = toggleTheme;
+    window.toggleDropdown = toggleDropdown;
+    window.abrirPerfil = abrirPerfil;
+    window.excluirProduto = excluirProduto;
+    window.filtroPais = 'todos';
+    window.filtroCategoria = 'todos';
+</script>
+
+</body>
+</html>
